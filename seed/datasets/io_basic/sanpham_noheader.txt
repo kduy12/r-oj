@@ -1,0 +1,5 @@
+SP01|Ao so mi|250000|40
+SP02|Quan tay|420000|25
+SP03|Giay da|890000|15
+SP04|Tui xach|650000|20
+SP05|Mu luoi trai|150000|60

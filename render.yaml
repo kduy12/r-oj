@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: r-oj
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python seed/seed_db.py && gunicorn --workers 2 --threads 4 --bind 0.0.0.0:$PORT "app:create_app()"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        value: admin123
+      - key: INVITE_CODE
+        value: HOC-R-2026
+      - key: DATABASE_URL
+        value: ""

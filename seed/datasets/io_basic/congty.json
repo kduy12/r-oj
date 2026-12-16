@@ -1,0 +1,30 @@
+{
+  "cong_ty": "UEH Analytics",
+  "nam": 2026,
+  "nhan_su": [
+    {
+      "ma": "A1",
+      "ten": "An",
+      "phong": "Data",
+      "luong": 22
+    },
+    {
+      "ma": "A2",
+      "ten": "Binh",
+      "phong": "Data",
+      "luong": 26
+    },
+    {
+      "ma": "A3",
+      "ten": "Chi",
+      "phong": "BI",
+      "luong": 20
+    },
+    {
+      "ma": "A4",
+      "ten": "Dung",
+      "phong": "BI",
+      "luong": 24
+    }
+  ]
+}

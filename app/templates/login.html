@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập — R-OJ{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h2 style="margin:0 0 0.25rem;">Đăng nhập R-OJ</h2>
+    <p style="margin:0 0 1.2rem;color:var(--text-muted);font-size:0.88rem;">Hệ thống luyện tập lập trình R thực hành</p>
+    <form method="post">
+      <div class="form-group">
+        <label for="username">Tên đăng nhập</label>
+        <input id="username" name="username" type="text" required autofocus autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label for="password">Mật khẩu</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password">
+      </div>
+      <div style="display:flex;align-items:center;gap:0.45rem;margin-bottom:1rem;font-size:0.85rem;color:var(--text-muted);">
+        <input id="remember" name="remember" type="checkbox" value="1">
+        <label for="remember" style="cursor:pointer;">Ghi nhớ đăng nhập</label>
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%;">Đăng nhập</button>
+    </form>
+    {% if invite_enabled %}
+    <p style="margin:1rem 0 0;text-align:center;font-size:0.85rem;color:var(--text-muted);">
+      Chưa có tài khoản? <a href="{{ url_for('auth.register') }}">Đăng ký bằng mã mời</a>
+    </p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

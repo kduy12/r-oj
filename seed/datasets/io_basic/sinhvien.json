@@ -1,0 +1,66 @@
+[
+  {
+    "mssv": "SV001",
+    "ho_ten": "Nguyen Van An",
+    "khoa": "CNTT",
+    "diem_r": 8.5,
+    "diem_sql": 7.8,
+    "tin_chi": 18
+  },
+  {
+    "mssv": "SV002",
+    "ho_ten": "Tran Thi Binh",
+    "khoa": "KT",
+    "diem_r": 7.2,
+    "diem_sql": 8.1,
+    "tin_chi": 16
+  },
+  {
+    "mssv": "SV003",
+    "ho_ten": "Le Minh Chi",
+    "khoa": "CNTT",
+    "diem_r": 9.1,
+    "diem_sql": 8.9,
+    "tin_chi": 20
+  },
+  {
+    "mssv": "SV004",
+    "ho_ten": "Pham Quoc Dung",
+    "khoa": "QTKD",
+    "diem_r": 6.4,
+    "diem_sql": 6,
+    "tin_chi": 15
+  },
+  {
+    "mssv": "SV005",
+    "ho_ten": "Hoang Gia Bao",
+    "khoa": "CNTT",
+    "diem_r": 8,
+    "diem_sql": 8.5,
+    "tin_chi": 18
+  },
+  {
+    "mssv": "SV006",
+    "ho_ten": "Vo Thi Hanh",
+    "khoa": "KT",
+    "diem_r": 7.8,
+    "diem_sql": 7.4,
+    "tin_chi": 16
+  },
+  {
+    "mssv": "SV007",
+    "ho_ten": "Dang Khanh Linh",
+    "khoa": "QTKD",
+    "diem_r": 6.9,
+    "diem_sql": 7.1,
+    "tin_chi": 17
+  },
+  {
+    "mssv": "SV008",
+    "ho_ten": "Bui Duc Minh",
+    "khoa": "CNTT",
+    "diem_r": 9.4,
+    "diem_sql": 9,
+    "tin_chi": 20
+  }
+]

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Submission #{{ sub.id }} — R-OJ{% endblock %}
+{% block content %}
+<div class="container">
+  <div style="margin-bottom:0.85rem;">
+    <a href="{{ url_for('submissions.list_submissions') }}" style="font-size:0.86rem;color:var(--text-muted);">← Quay lại danh sách Submissions</a>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;">
+      <div>
+        <h1 style="margin:0;font-size:1.2rem;">
+          Submission #{{ sub.id }} —
+          <a href="{{ url_for('problems.problem_detail', slug=sub.problem_slug) }}">{{ sub.problem_code }}: {{ sub.problem_title }}</a>
+        </h1>
+        <p style="margin:0.25rem 0 0;color:var(--text-muted);font-size:0.86rem;">
+          Người nộp: <strong>{{ sub.username }}</strong> · {{ sub.created_at }} · {{ sub.runtime_ms }} ms
+        </p>
+      </div>
+      <span class="badge badge-{{ sub.verdict }}" style="font-size:0.95rem;padding:0.3rem 0.85rem;">{{ sub.verdict }}</span>
+    </div>
+
+    <div style="margin-top:0.85rem;padding:0.7rem 0.9rem;background:var(--bg-subtle);border-radius:8px;border:1px solid var(--border);">
+      {{ sub.message }}
+    </div>
+
+    {% if details.metrics %}
+    <div class="check-grid" style="margin-top:0.75rem;">
+      {% for k, v in details.metrics.items() %}
+      <span class="badge badge-info">{{ k }}: {{ v }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if details.checks %}
+    <div class="check-grid" style="margin-top:0.75rem;">
+      {% for k, ok in details.checks.items() %}
+      <span class="badge {{ 'badge-AC' if ok else 'badge-RE' }}">{{ '✓' if ok else '✗' }} {{ k }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if can_view_code %}
+  <div class="card" style="margin-bottom:1rem;">
+    <h2 class="card-title">Code đã nộp</h2>
+    <pre class="console-pre" style="max-height:450px;">{{ sub.code }}</pre>
+  </div>
+  {% else %}
+  <div class="card" style="color:var(--text-muted);">Bạn chỉ có thể xem chi tiết code của chính mình.</div>
+  {% endif %}
+
+  {% if sub.stdout %}
+  <div class="card" style="margin-bottom:1rem;">
+    <h2 class="card-title">STDOUT</h2>
+    <pre class="console-pre">{{ sub.stdout }}</pre>
+  </div>
+  {% endif %}
+
+  {% if sub.stderr %}
+  <div class="card">
+    <h2 class="card-title">STDERR / Messages</h2>
+    <pre class="console-pre">{{ sub.stderr }}</pre>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

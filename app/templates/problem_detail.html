@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}{{ problem.code }}: {{ problem.title }} — R-OJ{% endblock %}
+{% block head_extra %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.0/min/vs/loader.min.js"></script>
+<script type="module" src="{{ url_for('static', filename='js/webr-runner.js') }}"></script>
+{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  <div class="oj-split">
+    <!-- Left Pane: Problem Statement -->
+    <div class="oj-left">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.65rem;">
+        <a href="{{ url_for('problems.list_problems', topic=problem.topic) }}" style="font-size:0.84rem;color:var(--text-muted);">← {{ problem.topic }}</a>
+        <div style="display:flex;gap:0.35rem;">
+          {% if prev_prob %}
+          <a class="btn btn-sm" href="{{ url_for('problems.problem_detail', slug=prev_prob.slug) }}" title="{{ prev_prob.title }}">← {{ prev_prob.code }}</a>
+          {% endif %}
+          {% if next_prob %}
+          <a class="btn btn-sm" href="{{ url_for('problems.problem_detail', slug=next_prob.slug) }}" title="{{ next_prob.title }}">{{ next_prob.code }} →</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <h1 style="margin:0 0 0.5rem;font-size:1.22rem;">{{ problem.code }} — {{ problem.title }}</h1>
+
+      <div class="meta-row">
+        {% if user_solved %}
+        <span id="solved-status-badge" class="badge badge-AC">✓ Đã giải (AC)</span>
+        {% else %}
+        <span id="solved-status-badge" class="badge badge-muted">Chưa AC</span>
+        {% endif %}
+        <span class="badge badge-{{ problem.difficulty }}">{{ problem.difficulty }}</span>
+        <span class="badge badge-muted">Grader: {{ problem.grader_type }}</span>
+        <span class="badge badge-muted">webR (WASM)</span>
+      </div>
+
+      <div class="md-body">
+        {{ desc_html | safe }}
+      </div>
+
+      {% if dataset_files %}
+      <details class="collapsible" open>
+        <summary>📁 Dữ liệu đính kèm ({{ dataset_files|length }} tệp)</summary>
+        {% for f in dataset_files %}
+        <div style="margin-top:0.6rem;">
+          <div style="font-size:0.84rem;font-family:monospace;color:var(--accent);">{{ f.path }} <span style="color:var(--text-muted);">({{ f.size }} bytes)</span></div>
+          {% if f.preview %}
+          <pre class="console-pre">{{ f.preview }}</pre>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </details>
+      {% endif %}
+
+      {% if hint_html %}
+      <details class="collapsible">
+        <summary>💡 Gợi ý</summary>
+        <div class="md-body" style="margin-top:0.5rem;">{{ hint_html | safe }}</div>
+      </details>
+      {% endif %}
+
+      <details id="ref-solution-box" class="collapsible" style="{% if not show_reference %}display:none;{% endif %}">
+        <summary>✅ Lời giải tham khảo</summary>
+        <pre id="ref-solution-code" class="console-pre" style="margin-top:0.5rem;">{{ problem.reference_solution }}</pre>
+      </details>
+    </div>
+
+    <!-- Right Pane: Monaco Editor + webR Output -->
+    <div class="oj-right">
+      <div class="editor-shell">
+        <div class="editor-toolbar">
+          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <strong style="font-size:0.86rem;">solution.R</strong>
+            <span id="webr-status-pill" class="badge badge-info">⏳ Đang chuẩn bị webR...</span>
+          </div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+            <button id="btn-reset-webr" class="btn btn-sm" type="button" title="Khởi động lại phiên webR">↻ Reset R</button>
+            <button id="btn-reset" class="btn btn-sm" type="button">Reset Code</button>
+            <button id="btn-run" class="btn btn-sm" type="button">▶ Run Code</button>
+            <button id="btn-submit" class="btn btn-sm btn-success" type="button">✓ Submit</button>
+          </div>
+        </div>
+        <div id="monaco-container"></div>
+        <textarea id="fallback-editor" spellcheck="false"></textarea>
+      </div>
+
+      <div class="result-shell">
+        <div class="result-header">
+          <strong>Kết quả thực thi (webR)</strong>
+          <div id="result-status"><span class="badge badge-muted">Sẵn sàng</span></div>
+        </div>
+        <div id="result-body" class="result-body">
+          <div style="color:var(--text-muted);font-size:0.86rem;">
+            Code R chạy trực tiếp trên trình duyệt của bạn bằng <strong>webR (WebAssembly)</strong>.
+            Nhấn <strong>Run Code</strong> (<code>Ctrl+Enter</code>) để chạy thử và xem bảng/biểu đồ <code>ggplot2</code>, hoặc <strong>Submit</strong> (<code>Ctrl+Shift+Enter</code>) để chấm điểm và lưu tiến độ.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    initProblemEditor({
+      slug: {{ problem.slug | tojson }},
+      starterCode: {{ (problem.starter_code or "") | tojson }},
+      initialCode: {{ (last_sub.code if last_sub else (problem.starter_code or "")) | tojson }},
+      bundleUrl: {{ url_for('problems.problem_bundle', slug=problem.slug) | tojson }},
+      submitUrl: {{ url_for('problems.save_submission', slug=problem.slug) | tojson }},
+      webrUrls: {
+        gradersUrl: {{ url_for('static', filename='r/graders.R') | tojson }},
+        harnessUrl: {{ url_for('static', filename='r/webr_harness.R') | tojson }}
+      }
+    });
+  });
+</script>
+{% endblock %}

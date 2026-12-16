@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Quản trị — R-OJ{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 style="margin:0 0 1rem;font-size:1.3rem;">Quản trị hệ thống R-OJ</h1>
+
+  <div class="two-col">
+    <div class="card">
+      <h2 class="card-title">Danh sách người dùng ({{ users|length }})</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Username</th><th>Vai trò</th><th>Đã AC</th><th>Lượt nộp</th><th>Thao tác</th></tr>
+          </thead>
+          <tbody>
+            {% for u in users %}
+            <tr>
+              <td><strong>{{ u.username }}</strong></td>
+              <td><span class="badge {{ 'badge-info' if u.role == 'admin' else 'badge-muted' }}">{{ u.role }}</span></td>
+              <td>{{ u.solved_count }} / {{ problem_count }}</td>
+              <td>{{ u.sub_count }}</td>
+              <td>
+                {% if u.id != current_user.id %}
+                <form method="post" action="{{ url_for('admin.delete_user', user_id=u.id) }}" onsubmit="return confirm('Xóa user {{ u.username }}?');" style="margin:0;">
+                  <button class="btn btn-sm btn-danger" type="submit">Xóa</button>
+                </form>
+                {% else %}
+                <span style="color:var(--text-muted);font-size:0.8rem;">(bạn)</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Thêm người học mới</h2>
+      <form method="post" action="{{ url_for('admin.create_user') }}">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" required>
+        </div>
+        <div class="form-group">
+          <label for="password">Mật khẩu (≥ 6 ký tự)</label>
+          <input id="password" name="password" type="password" required>
+        </div>
+        <div class="form-group">
+          <label for="role">Vai trò</label>
+          <select id="role" name="role">
+            <option value="learner">Người học (learner)</option>
+            <option value="admin">Quản trị (admin)</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" type="submit">Tạo tài khoản</button>
+      </form>
+      <hr style="border:none;border-top:1px solid var(--border);margin:1.25rem 0;">
+      <p style="font-size:0.85rem;color:var(--text-muted);margin:0;">
+        Ngân hàng hiện có <strong>{{ problem_count }}</strong> bài tập đang mở.
+        Người học cũng có thể tự đăng ký qua mã mời cấu hình trong biến môi trường <code>INVITE_CODE</code>.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}R-OJ — Luyện Lập Trình R{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/editor.js') }}"></script>
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-left">
+      <a class="brand" href="{{ url_for('main.dashboard') if current_user.is_authenticated else url_for('auth.login') }}">
+        <span class="brand-badge">R</span>
+        <span>R-OJ</span>
+      </a>
+      {% if current_user.is_authenticated %}
+      <div class="nav-links">
+        <a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('problems.') %}active{% endif %}" href="{{ url_for('problems.list_problems') }}">Bài tập</a>
+        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('submissions.') %}active{% endif %}" href="{{ url_for('submissions.list_submissions') }}">Submissions</a>
+        {% if current_user.is_admin %}
+        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('admin.') %}active{% endif %}" href="{{ url_for('admin.index') }}">Quản trị</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="nav-right">
+      <button id="theme-toggle-btn" class="btn btn-sm" type="button" onclick="toggleROJTheme()">☀️ Light</button>
+      {% if current_user.is_authenticated %}
+      <span class="user-chip">{{ current_user.username }}{% if current_user.is_admin %} · admin{% endif %}</span>
+      <form method="post" action="{{ url_for('auth.logout') }}" style="margin:0;">
+        <button class="btn btn-sm" type="submit">Đăng xuất</button>
+      </form>
+      {% endif %}
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="container" style="padding-bottom:0;">
+      <div class="flash-list">
+        {% for cat, msg in messages %}
+        <div class="flash flash-{{ cat }}">{{ msg }}</div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</body>
+</html>

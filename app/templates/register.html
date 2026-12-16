@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Đăng ký — R-OJ{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h2 style="margin:0 0 0.25rem;">Tạo tài khoản mới</h2>
+    <p style="margin:0 0 1.2rem;color:var(--text-muted);font-size:0.88rem;">Nhập mã mời từ nhóm học tập của bạn</p>
+    <form method="post">
+      <div class="form-group">
+        <label for="username">Tên đăng nhập (3–32 ký tự)</label>
+        <input id="username" name="username" type="text" required autofocus>
+      </div>
+      <div class="form-group">
+        <label for="password">Mật khẩu (tối thiểu 6 ký tự)</label>
+        <input id="password" name="password" type="password" required>
+      </div>
+      <div class="form-group">
+        <label for="invite_code">Mã mời</label>
+        <input id="invite_code" name="invite_code" type="text" required>
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%;">Đăng ký</button>
+    </form>
+    <p style="margin:1rem 0 0;text-align:center;font-size:0.85rem;color:var(--text-muted);">
+      Đã có tài khoản? <a href="{{ url_for('auth.login') }}">Đăng nhập</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

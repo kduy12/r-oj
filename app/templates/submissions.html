@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Submissions — R-OJ{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 style="margin:0 0 0.9rem;font-size:1.3rem;">Lịch sử nộp bài <span style="color:var(--text-muted);font-weight:400;font-size:0.95rem;">({{ total }})</span></h1>
+
+  <div class="card" style="margin-bottom:1rem;padding:0.9rem 1.1rem;">
+    <form method="get" class="filter-bar" style="margin:0;">
+      <select name="scope">
+        <option value="mine" {% if scope != 'all' %}selected{% endif %}>Bài nộp của tôi</option>
+        <option value="all" {% if scope == 'all' %}selected{% endif %}>Tất cả người học</option>
+      </select>
+      <input type="text" name="problem" value="{{ problem_q }}" placeholder="Tìm mã bài hoặc tên bài...">
+      <select name="verdict">
+        <option value="">Mọi kết quả</option>
+        {% for v in ['AC', 'WA', 'RE', 'TLE', 'SE'] %}
+        <option value="{{ v }}" {% if selected_verdict == v %}selected{% endif %}>{{ v }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-primary" type="submit">Lọc</button>
+    </form>
+  </div>
+
+  <div class="card" style="padding:0.4rem 0;">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:65px;">#</th>
+            <th>Bài tập</th>
+            <th style="width:120px;">Người nộp</th>
+            <th style="width:80px;">Kết quả</th>
+            <th>Phản hồi</th>
+            <th style="width:85px;">Runtime</th>
+            <th style="width:155px;">Thời gian</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in submissions %}
+          <tr>
+            <td><a href="{{ url_for('submissions.submission_detail', sub_id=s.id) }}">#{{ s.id }}</a></td>
+            <td><a href="{{ url_for('problems.problem_detail', slug=s.problem_slug) }}"><strong>{{ s.problem_code }}</strong> {{ s.problem_title }}</a></td>
+            <td>{{ s.username }}</td>
+            <td><a href="{{ url_for('submissions.submission_detail', sub_id=s.id) }}"><span class="badge badge-{{ s.verdict }}">{{ s.verdict }}</span></a></td>
+            <td style="color:var(--text-muted);font-size:0.84rem;">{{ s.message[:75] }}{% if s.message|length > 75 %}…{% endif %}</td>
+            <td style="color:var(--text-muted);font-size:0.84rem;">{{ s.runtime_ms }} ms</td>
+            <td style="color:var(--text-muted);font-size:0.82rem;">{{ s.created_at }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:2rem;">Chưa có lần nộp bài nào.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if total_pages > 1 %}
+  <div class="pagination">
+    <span>Trang {{ page }} / {{ total_pages }}</span>
+    <div style="display:flex;gap:0.4rem;">
+      {% if page > 1 %}
+      <a class="btn btn-sm" href="{{ url_for('submissions.list_submissions', scope=scope, verdict=selected_verdict, problem=problem_q, page=page-1) }}">← Trước</a>
+      {% endif %}
+      {% if page < total_pages %}
+      <a class="btn btn-sm" href="{{ url_for('submissions.list_submissions', scope=scope, verdict=selected_verdict, problem=problem_q, page=page+1) }}">Sau →</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

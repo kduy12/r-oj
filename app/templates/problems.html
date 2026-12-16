@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Danh sách bài tập — R-OJ{% endblock %}
+{% block content %}
+<div class="container">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem;">
+    <h1 style="margin:0;font-size:1.3rem;">Ngân hàng bài tập R <span style="color:var(--text-muted);font-weight:400;font-size:0.95rem;">({{ total_count }} bài)</span></h1>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem;padding:0.95rem 1.1rem;">
+    <form method="get" class="filter-bar" style="margin:0;">
+      <input type="text" name="q" value="{{ q }}" placeholder="Tìm mã bài (vd R001) hoặc tiêu đề...">
+      <select name="topic">
+        <option value="">Tất cả chủ đề</option>
+        {% for t in topics %}
+        <option value="{{ t }}" {% if t == selected_topic %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+      <select name="difficulty">
+        <option value="">Mọi độ khó</option>
+        <option value="easy" {% if selected_difficulty == 'easy' %}selected{% endif %}>Dễ (Easy)</option>
+        <option value="medium" {% if selected_difficulty == 'medium' %}selected{% endif %}>Trung bình (Medium)</option>
+        <option value="hard" {% if selected_difficulty == 'hard' %}selected{% endif %}>Khó (Hard)</option>
+      </select>
+      <select name="status">
+        <option value="">Mọi trạng thái</option>
+        <option value="unsolved" {% if selected_status == 'unsolved' %}selected{% endif %}>Chưa AC</option>
+        <option value="attempted" {% if selected_status == 'attempted' %}selected{% endif %}>Đang làm dở</option>
+        <option value="solved" {% if selected_status == 'solved' %}selected{% endif %}>Đã AC</option>
+      </select>
+      <select name="grader">
+        <option value="">Mọi kiểu chấm</option>
+        <option value="dataframe" {% if selected_grader == 'dataframe' %}selected{% endif %}>DataFrame</option>
+        <option value="numeric_tolerance" {% if selected_grader == 'numeric_tolerance' %}selected{% endif %}>Numeric</option>
+        <option value="exact_output" {% if selected_grader == 'exact_output' %}selected{% endif %}>Exact Output</option>
+        <option value="ggplot" {% if selected_grader == 'ggplot' %}selected{% endif %}>ggplot2</option>
+        <option value="ml_metrics" {% if selected_grader == 'ml_metrics' %}selected{% endif %}>ML Metrics</option>
+        <option value="custom_checker" {% if selected_grader == 'custom_checker' %}selected{% endif %}>Custom Checker</option>
+      </select>
+      <button class="btn btn-primary" type="submit">Lọc</button>
+      {% if q or selected_topic or selected_difficulty or selected_status or selected_grader %}
+      <a class="btn" href="{{ url_for('problems.list_problems') }}">Xóa lọc</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="card" style="padding:0.4rem 0;">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:76px;">TT</th>
+            <th style="width:82px;">Mã</th>
+            <th>Tiêu đề</th>
+            <th>Chủ đề</th>
+            <th style="width:100px;">Độ khó</th>
+            <th style="width:125px;">Kiểu chấm</th>
+            <th style="width:70px;text-align:right;">AC</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in problems %}
+          <tr>
+            <td>
+              {% if p.is_solved %}
+                <span class="badge badge-AC">✓ AC</span>
+              {% elif p.attempt_count > 0 %}
+                <span class="badge badge-attempted">Thử ({{ p.attempt_count }})</span>
+              {% else %}
+                <span style="color:var(--text-muted);">—</span>
+              {% endif %}
+            </td>
+            <td style="font-family:monospace;color:var(--text-muted);">{{ p.code }}</td>
+            <td><a href="{{ url_for('problems.problem_detail', slug=p.slug) }}" style="font-weight:500;">{{ p.title }}</a></td>
+            <td style="color:var(--text-muted);font-size:0.85rem;">{{ p.topic }}</td>
+            <td><span class="badge badge-{{ p.difficulty }}">{{ p.difficulty }}</span></td>
+            <td><span class="badge badge-muted">{{ p.grader_type }}</span></td>
+            <td style="text-align:right;color:var(--text-muted);">{{ p.solvers }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:2rem;">Không tìm thấy bài tập phù hợp.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if total_pages > 1 %}
+  <div class="pagination">
+    <span>Trang {{ page }} / {{ total_pages }} ({{ total_count }} bài)</span>
+    <div style="display:flex;gap:0.4rem;">
+      {% if page > 1 %}
+      <a class="btn btn-sm" href="{{ url_for('problems.list_problems', q=q, topic=selected_topic, difficulty=selected_difficulty, status=selected_status, grader=selected_grader, page=page-1) }}">← Trước</a>
+      {% endif %}
+      {% if page < total_pages %}
+      <a class="btn btn-sm" href="{{ url_for('problems.list_problems', q=q, topic=selected_topic, difficulty=selected_difficulty, status=selected_status, grader=selected_grader, page=page+1) }}">Sau →</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

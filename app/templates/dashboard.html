@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — R-OJ{% endblock %}
+{% block content %}
+<div class="container">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1.1rem;">
+    <div>
+      <h1 style="margin:0;font-size:1.35rem;">Xin chào, {{ current_user.username }}</h1>
+      <p style="margin:0.15rem 0 0;color:var(--text-muted);font-size:0.9rem;">Tổng quan tiến độ luyện tập lập trình R của bạn</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('problems.list_problems', status='unsolved') }}">Luyện bài chưa giải →</a>
+  </div>
+
+  <div class="stats-grid">
+    <div class="card stat-card">
+      <span class="stat-label">Đã hoàn thành (AC)</span>
+      <span class="stat-value" style="color:var(--success);">{{ solved_problems }} / {{ total_problems }}</span>
+      <span class="stat-sub">Tỷ lệ hoàn thành: {{ completion_pct }}%</span>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-label">Đang làm dở</span>
+      <span class="stat-value" style="color:var(--warning);">{{ attempted_problems }}</span>
+      <span class="stat-sub">Còn lại {{ total_problems - solved_problems }} bài chưa AC</span>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-label">Tổng số lần nộp</span>
+      <span class="stat-value">{{ total_subs }}</span>
+      <span class="stat-sub"><a href="{{ url_for('submissions.list_submissions') }}">Xem lịch sử nộp bài</a></span>
+    </div>
+    <div class="card stat-card">
+      <span class="stat-label">Theo độ khó</span>
+      <div style="display:flex;flex-direction:column;gap:0.35rem;margin-top:0.2rem;font-size:0.82rem;">
+        {% for d, label in [('easy','Dễ'), ('medium','Trung bình'), ('hard','Khó')] %}
+        {% set st = diff_map[d] %}
+        {% set pct = (st.solved / st.total * 100) if st.total else 0 %}
+        <div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>{{ label }}</span>
+            <span>{{ st.solved }}/{{ st.total }}</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill {{ d }}" style="width:{{ pct|round(1) }}%;"></div></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h2 class="card-title">Tiến độ theo chủ đề</h2>
+      {% if topic_stats %}
+        {% for t in topic_stats %}
+        {% set pct = (t.solved / t.total * 100) if t.total else 0 %}
+        <div class="topic-row">
+          <div>
+            <div style="font-weight:600;">{{ t.topic }}</div>
+            <div class="progress-bar" style="margin-top:0.35rem;">
+              <div class="progress-fill" style="width:{{ pct|round(1) }}%;"></div>
+            </div>
+          </div>
+          <div style="text-align:right;font-size:0.86rem;color:var(--text-muted);">{{ t.solved }} / {{ t.total }} bài</div>
+          <div style="text-align:right;font-weight:600;font-size:0.86rem;">{{ pct|round(1) }}%</div>
+          <div style="text-align:right;">
+            <a class="btn btn-sm" href="{{ url_for('problems.list_problems', topic=t.topic) }}">Luyện</a>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p style="color:var(--text-muted);">Chưa có bài tập nào trong hệ thống.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Bài nộp gần đây</h2>
+      {% if recent_subs %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Bài</th><th>KQ</th><th>Thời gian</th></tr>
+          </thead>
+          <tbody>
+            {% for s in recent_subs %}
+            <tr>
+              <td>
+                <a href="{{ url_for('problems.problem_detail', slug=s.slug) }}">
+                  <strong>{{ s.problem_code }}</strong> {{ s.title[:34] }}{% if s.title|length > 34 %}…{% endif %}
+                </a>
+              </td>
+              <td><a href="{{ url_for('submissions.submission_detail', sub_id=s.id) }}"><span class="badge badge-{{ s.verdict }}">{{ s.verdict }}</span></a></td>
+              <td style="color:var(--text-muted);font-size:0.8rem;">{{ s.runtime_ms }}ms</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p style="color:var(--text-muted);">Bạn chưa nộp bài nào. Hãy chọn một bài tập để bắt đầu!</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
